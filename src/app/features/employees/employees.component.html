@@ -1,0 +1,425 @@
+<!--src/app/features/employees/employees.component.html-->
+
+<div class="page-container fade-in">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-people me-2"></i>Employés
+      </h1>
+      <p class="page-subtitle">
+        {{ filteredEmployees().length }} employé(s) — page {{ currentPage() }}/{{ totalPages() || 1 }}
+      </p>
+    </div>
+    <button class="btn-add" (click)="openAdd()">
+      <i class="bi bi-person-plus-fill me-2"></i>Nouvel employé
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-bar">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Nom, prénom, poste, email…"
+        [(ngModel)]="search"
+        (input)="currentPage.set(1)">
+      @if (search) {
+        <button class="search-clear" (click)="search = ''; currentPage.set(1)">
+          <i class="bi bi-x"></i>
+        </button>
+      }
+    </div>
+
+    <select class="filter-select" [(ngModel)]="filterService"
+            (change)="currentPage.set(1)">
+      <option value="">Tous les services</option>
+      @for (svc of services(); track svc.id) {
+        <option [value]="svc.id">{{ svc.name }}</option>
+      }
+    </select>
+
+    <input
+      type="number"
+      class="filter-salary"
+      placeholder="Salaire min (FCFA)"
+      [(ngModel)]="salaryMin"
+      (input)="currentPage.set(1)">
+
+    <label class="toggle-label">
+      <input
+        type="checkbox"
+        [(ngModel)]="showNoManager"
+        (change)="currentPage.set(1)">
+      <span>Sans manager</span>
+    </label>
+
+    @if (search || filterService || salaryMin || showNoManager) {
+      <button class="btn-reset" (click)="resetFilters()">
+        <i class="bi bi-x-circle me-1"></i>Effacer
+      </button>
+    }
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="alert-error">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span>Chargement des employés…</span>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading() && filteredEmployees().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-person-x"></i></div>
+      <h3>Aucun employé trouvé</h3>
+      <p>Modifiez vos filtres ou ajoutez un nouvel employé.</p>
+      <button class="btn-add" (click)="openAdd()">
+        <i class="bi bi-person-plus-fill me-2"></i>Nouvel employé
+      </button>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && filteredEmployees().length > 0) {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Employé</th>
+            <th>Poste</th>
+            <th>Service</th>
+            <th>Salaire</th>
+            <th>Manager</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of paginatedEmployees(); track emp.id; let i = $index) {
+            <tr class="fade-in"
+                [style.animation-delay]="(i * 0.05) + 's'"
+                (click)="goToDetail(emp.id)"
+                style="cursor:pointer">
+
+              <td>
+                <div class="person-cell">
+                  <div class="avatar">{{ getInitials(emp.firstName, emp.lastName) }}</div>
+                  <div>
+                    <span class="person-name">
+                      {{ getGenderLabel(emp.gender) }} {{ emp.firstName }} {{ emp.lastName }}
+                    </span>
+                    <span class="person-email">{{ emp.email }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span class="position-badge">{{ emp.position }}</span>
+              </td>
+
+              <td>
+                <span class="service-badge">
+                  <i class="bi bi-diagram-3-fill me-1"></i>
+                  {{ emp.service?.name || getServiceName(emp.serviceId) }}
+                </span>
+              </td>
+
+              <td>
+                <span class="salary-val">{{ formatSalary(+emp.salary) }}</span>
+              </td>
+
+              <td>
+                @if (emp.managerId) {
+                  <span class="manager-badge">
+                    <i class="bi bi-person-fill me-1"></i>
+                    {{ getManagerName(emp.managerId) }}
+                  </span>
+                } @else {
+                  <span class="no-manager">— Aucun</span>
+                }
+              </td>
+
+              <td>
+                <div class="actions-cell" (click)="$event.stopPropagation()">
+                  <button class="btn-action btn-view"
+                          title="Voir détail"
+                          (click)="goToDetail(emp.id)">
+                    <i class="bi bi-eye-fill"></i>
+                  </button>
+                  <button class="btn-action btn-delete"
+                          title="Supprimer"
+                          (click)="openDelete(emp, $event)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="pagination-wrapper">
+        <span class="pagination-info">
+          Page {{ currentPage() }} / {{ totalPages() }} —
+          {{ filteredEmployees().length }} employé(s)
+        </span>
+        <div class="pagination">
+          <button class="page-btn"
+                  (click)="onPageChange(currentPage() - 1)"
+                  [disabled]="currentPage() === 1">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          @for (p of pageNumbers(); track p) {
+            <button class="page-btn"
+                    [class.active]="currentPage() === p"
+                    (click)="onPageChange(p)">
+              {{ p }}
+            </button>
+          }
+          <button class="page-btn"
+                  (click)="onPageChange(currentPage() + 1)"
+                  [disabled]="currentPage() === totalPages()">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    }
+  }
+
+</div>
+
+<!-- ── Modal Ajout ─────────────────────────────────── -->
+@if (showAddModal()) {
+  <div class="modal-backdrop" (click)="closeAdd()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">
+            <i class="bi bi-person-plus-fill me-2"></i>Nouvel employé
+          </h2>
+          <p class="modal-subtitle">Remplissez les informations de l'employé</p>
+        </div>
+        <button class="modal-close" (click)="closeAdd()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      @if (modalSuccess()) {
+        <div class="modal-success">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Employé créé avec succès !</span>
+        </div>
+      }
+
+      @if (!modalSuccess()) {
+        <div class="modal-body">
+          <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label class="form-label">Matricule <span class="req">*</span></label>
+                <input type="text" class="form-input"
+                       formControlName="registrationNumber"
+                       placeholder="ex : EMP-009"
+                       [class.invalid]="hasError('registrationNumber','required')">
+                @if (hasError('registrationNumber','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Genre <span class="req">*</span></label>
+                <select class="form-input" formControlName="gender"
+                        [class.invalid]="hasError('gender','required')">
+                  <option value="">Sélectionner…</option>
+                  <option value="M">Masculin (M.)</option>
+                  <option value="F">Féminin (Mme)</option>
+                </select>
+                @if (hasError('gender','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Prénom <span class="req">*</span></label>
+                <input type="text" class="form-input"
+                       formControlName="firstName"
+                       placeholder="ex : Aissatou"
+                       [class.invalid]="hasError('firstName','required')">
+                @if (hasError('firstName','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nom <span class="req">*</span></label>
+                <input type="text" class="form-input"
+                       formControlName="lastName"
+                       placeholder="ex : Diallo"
+                       [class.invalid]="hasError('lastName','required')">
+                @if (hasError('lastName','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Date de naissance <span class="req">*</span></label>
+                <input type="date" class="form-input"
+                       formControlName="birthDate"
+                       [class.invalid]="hasError('birthDate','required')">
+                @if (hasError('birthDate','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Date d'embauche <span class="req">*</span></label>
+                <input type="date" class="form-input"
+                       formControlName="hireDate"
+                       [class.invalid]="hasError('hireDate','required')">
+                @if (hasError('hireDate','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">Email <span class="req">*</span></label>
+                <input type="email" class="form-input"
+                       formControlName="email"
+                       placeholder="ex : nom.prenom@iibs.sn"
+                       [class.invalid]="hasError('email','required') || hasError('email','email')">
+                @if (hasError('email','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+                @if (hasError('email','email')) {
+                  <span class="field-error">Email invalide</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-input"
+                       formControlName="phone"
+                       placeholder="ex : +221771234567">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Poste <span class="req">*</span></label>
+                <input type="text" class="form-input"
+                       formControlName="position"
+                       placeholder="ex : Développeur Senior"
+                       [class.invalid]="hasError('position','required')">
+                @if (hasError('position','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Salaire (FCFA) <span class="req">*</span></label>
+                <input type="number" class="form-input"
+                       formControlName="salary"
+                       placeholder="ex : 500000"
+                       [class.invalid]="hasError('salary','required') || hasError('salary','min')">
+                @if (hasError('salary','required')) {
+                  <span class="field-error">Champ requis</span>
+                }
+                @if (hasError('salary','min')) {
+                  <span class="field-error">Doit être supérieur à 0</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Service <span class="req">*</span></label>
+                <select class="form-input" formControlName="serviceId"
+                        [class.invalid]="hasError('serviceId','required')">
+                  <option [ngValue]="null">Sélectionner…</option>
+                  @for (svc of services(); track svc.id) {
+                    <option [value]="svc.id">{{ svc.name }}</option>
+                  }
+                </select>
+                @if (hasError('serviceId','required')) {
+                  <span class="field-error">Le service est obligatoire</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Manager</label>
+                <select class="form-input" formControlName="managerId">
+                  <option [ngValue]="null">Aucun manager</option>
+                  @for (emp of allEmployees(); track emp.id) {
+                    <option [value]="emp.id">
+                      {{ emp.firstName }} {{ emp.lastName }}
+                    </option>
+                  }
+                </select>
+              </div>
+
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn-cancel" (click)="closeAdd()">
+                Annuler
+              </button>
+              <button type="submit" class="btn-submit" [disabled]="modalLoading()">
+                @if (modalLoading()) {
+                  <span class="spinner-sm"></span> Enregistrement…
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>Créer l'employé
+                }
+              </button>
+            </div>
+
+          </form>
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- ── Modal Suppression ───────────────────────────── -->
+@if (showDeleteModal()) {
+  <div class="modal-backdrop" (click)="closeDelete()">
+    <div class="modal-confirm" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">
+        <i class="bi bi-person-x-fill"></i>
+      </div>
+      <h3 class="confirm-title">Supprimer cet employé ?</h3>
+      <p class="confirm-text">
+        <strong>
+          {{ selectedEmployee()?.firstName }} {{ selectedEmployee()?.lastName }}
+        </strong>
+        sera définitivement supprimé. Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="closeDelete()">Annuler</button>
+        <button class="btn-confirm-delete"
+                (click)="confirmDelete()"
+                [disabled]="deleteLoading()">
+          @if (deleteLoading()) {
+            <span class="spinner-sm"></span>
+          } @else {
+            <i class="bi bi-trash-fill me-2"></i>
+          }
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

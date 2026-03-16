@@ -1,0 +1,218 @@
+<!--src/app/features/departments/departements.component.html-->
+<div class="page-container fade-in">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-building me-2"></i>Départements
+      </h1>
+      <p class="page-subtitle">Gestion des départements de l'entreprise</p>
+    </div>
+    <button class="btn-add" (click)="openAdd()">
+      <i class="bi bi-plus-lg me-2"></i>Nouveau département
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrapper">
+    <i class="bi bi-search search-icon"></i>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Rechercher par nom ou localisation…"
+      [(ngModel)]="search">
+    @if (search) {
+      <button class="search-clear" (click)="search = ''">
+        <i class="bi bi-x"></i>
+      </button>
+    }
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="alert-error">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span>Chargement des départements…</span>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading() && filteredDepartments().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-building-x"></i></div>
+      <h3>Aucun département trouvé</h3>
+      <p>Créez votre premier département pour commencer.</p>
+      <button class="btn-add" (click)="openAdd()">
+        <i class="bi bi-plus-lg me-2"></i>Nouveau département
+      </button>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && filteredDepartments().length > 0) {
+    <div class="results-info">
+      {{ filteredDepartments().length }} département(s) trouvé(s)
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nom</th>
+            <th>Localisation</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (dept of filteredDepartments(); track dept.id; let i = $index) {
+            <tr class="fade-in" [style.animation-delay]="(i * 0.05) + 's'">
+              <td>
+                <span class="id-badge">{{ dept.id }}</span>
+              </td>
+              <td>
+                <span class="name-cell">
+                  <i class="bi bi-building-fill me-2"></i>{{ dept.name }}
+                </span>
+              </td>
+              <td>
+                <span class="location-cell">
+                  <i class="bi bi-geo-alt-fill me-1"></i>{{ dept.location }}
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn-action btn-delete"
+                          title="Supprimer"
+                          (click)="openDelete(dept)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>
+
+<!-- Modal Ajout -->
+@if (showAddModal()) {
+  <div class="modal-backdrop" (click)="closeAdd()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">
+            <i class="bi bi-plus-circle-fill me-2"></i>Nouveau département
+          </h2>
+          <p class="modal-subtitle">Remplissez les informations du département</p>
+        </div>
+        <button class="modal-close" (click)="closeAdd()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      @if (modalSuccess()) {
+        <div class="modal-success">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Département créé avec succès !</span>
+        </div>
+      }
+
+      @if (!modalSuccess()) {
+        <div class="modal-body">
+          <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+            <div class="form-group">
+              <label class="form-label">
+                Nom du département <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-input"
+                formControlName="name"
+                placeholder="ex : Informatique"
+                [class.invalid]="hasError('name','required') || hasError('name','minlength')">
+              @if (hasError('name','required')) {
+                <span class="field-error">Le nom est requis</span>
+              }
+              @if (hasError('name','minlength')) {
+                <span class="field-error">Minimum 2 caractères</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Localisation <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-input"
+                formControlName="location"
+                placeholder="ex : Bâtiment A - Dakar"
+                [class.invalid]="hasError('location','required') || hasError('location','minlength')">
+              @if (hasError('location','required')) {
+                <span class="field-error">La localisation est requise</span>
+              }
+              @if (hasError('location','minlength')) {
+                <span class="field-error">Minimum 2 caractères</span>
+              }
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn-cancel" (click)="closeAdd()">
+                Annuler
+              </button>
+              <button type="submit" class="btn-submit" [disabled]="modalLoading()">
+                @if (modalLoading()) {
+                  <span class="spinner-sm"></span> Enregistrement…
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>Créer le département
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- Modal Suppression -->
+@if (showDeleteModal()) {
+  <div class="modal-backdrop" (click)="closeDelete()">
+    <div class="modal-confirm" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">
+        <i class="bi bi-trash-fill"></i>
+      </div>
+      <h3 class="confirm-title">Supprimer ce département ?</h3>
+      <p class="confirm-text">
+        Le département <strong>{{ selectedDepartment()?.name }}</strong>
+        sera définitivement supprimé. Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="closeDelete()">Annuler</button>
+        <button class="btn-confirm-delete"
+                (click)="confirmDelete()"
+                [disabled]="deleteLoading()">
+          @if (deleteLoading()) {
+            <span class="spinner-sm"></span>
+          } @else {
+            <i class="bi bi-trash-fill me-2"></i>
+          }
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,202 @@
+<!--src/app/features/employees/employee-detail/employee-detail.component.html-->
+
+<div class="detail-container fade-in">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-bar">
+    <button class="btn-back" (click)="goBack()">
+      <i class="bi bi-arrow-left me-2"></i>Retour à la liste
+    </button>
+    <span class="breadcrumb-sep">/</span>
+    @if (employee()) {
+      <span class="breadcrumb-current">
+        {{ getCivility(employee()!.gender) }}
+        {{ employee()!.firstName }} {{ employee()!.lastName }}
+      </span>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span>Chargement du profil…</span>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error() && !loading()) {
+    <div class="alert-error">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
+    </div>
+  }
+
+  <!-- Contenu -->
+  @if (!loading() && employee()) {
+
+    <div class="detail-layout">
+
+      <!-- Colonne gauche : carte profil -->
+      <div class="profile-card">
+        <div class="profile-avatar">
+          {{ getInitials(employee()!.firstName, employee()!.lastName) }}
+        </div>
+        <div class="profile-civility">{{ getGenderLabel(employee()!.gender) }}</div>
+        <h2 class="profile-name">
+          {{ employee()!.firstName }} {{ employee()!.lastName }}
+        </h2>
+        <span class="profile-position">{{ employee()!.position }}</span>
+
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span class="stat-val">{{ getSeniority(employee()!.hireDate) }}</span>
+            <span class="stat-lbl">ans d'ancienneté</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-val">{{ formatSalary(+employee()!.salary) }}</span>
+            <span class="stat-lbl">salaire / mois</span>
+          </div>
+        </div>
+
+        <div class="profile-badges">
+          <span class="reg-badge">
+            <i class="bi bi-hash me-1"></i>{{ employee()!.registrationNumber }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Colonne droite : infos détaillées -->
+      <div class="detail-right">
+
+        <!-- Infos personnelles -->
+        <div class="detail-section">
+          <h3 class="section-title">
+            <i class="bi bi-person-fill me-2"></i>Informations personnelles
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Prénom</span>
+              <span class="info-value">{{ employee()!.firstName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Nom</span>
+              <span class="info-value">{{ employee()!.lastName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Genre</span>
+              <span class="info-value">{{ getGenderLabel(employee()!.gender) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Date de naissance</span>
+              <span class="info-value">{{ formatDate(employee()!.birthDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Email</span>
+              <span class="info-value">
+                <i class="bi bi-envelope-fill me-1"></i>{{ employee()!.email }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Téléphone</span>
+              <span class="info-value">
+                @if (employee()!.phone) {
+                  <i class="bi bi-telephone-fill me-1"></i>{{ employee()!.phone }}
+                } @else {
+                  <span class="no-data">Non renseigné</span>
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Infos professionnelles -->
+        <div class="detail-section">
+          <h3 class="section-title">
+            <i class="bi bi-briefcase-fill me-2"></i>Informations professionnelles
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Matricule</span>
+              <span class="info-value">
+                <span class="badge-reg">{{ employee()!.registrationNumber }}</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Poste</span>
+              <span class="info-value">
+                <span class="badge-position">{{ employee()!.position }}</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Date d'embauche</span>
+              <span class="info-value">{{ formatDate(employee()!.hireDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Ancienneté</span>
+              <span class="info-value">
+                {{ getSeniority(employee()!.hireDate) }} an(s)
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Salaire</span>
+              <span class="info-value salary-val">
+                {{ formatSalary(+employee()!.salary) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Service -->
+        <div class="detail-section">
+          <h3 class="section-title">
+            <i class="bi bi-diagram-3-fill me-2"></i>Service
+          </h3>
+          @if (service()) {
+            <div class="linked-card">
+              <div class="linked-icon service-icon">
+                <i class="bi bi-diagram-3-fill"></i>
+              </div>
+              <div class="linked-info">
+                <span class="linked-name">{{ service()!.name }}</span>
+                <span class="linked-sub">
+                  Budget : {{ formatSalary(+service()!.budget) }}
+                </span>
+              </div>
+            </div>
+          } @else {
+            <p class="no-data">Service non trouvé</p>
+          }
+        </div>
+
+        <!-- Manager -->
+        <div class="detail-section">
+          <h3 class="section-title">
+            <i class="bi bi-person-badge-fill me-2"></i>Manager
+          </h3>
+          @if (manager()) {
+            <div class="linked-card">
+              <div class="linked-avatar">
+                {{ getInitials(manager()!.firstName, manager()!.lastName) }}
+              </div>
+              <div class="linked-info">
+                <span class="linked-name">
+                  {{ getCivility(manager()!.gender) }}
+                  {{ manager()!.firstName }} {{ manager()!.lastName }}
+                </span>
+                <span class="linked-sub">{{ manager()!.position }}</span>
+              </div>
+            </div>
+          } @else {
+            <div class="no-manager-card">
+              <i class="bi bi-person-dash-fill me-2"></i>
+              Cet employé n'a pas de manager assigné
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

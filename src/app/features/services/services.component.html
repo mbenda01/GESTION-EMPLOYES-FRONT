@@ -1,0 +1,258 @@
+<!--src/app/features/services/services.component.html-->
+<div class="page-container fade-in">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-diagram-3 me-2"></i>Services
+      </h1>
+      <p class="page-subtitle">Gestion des services de l'entreprise</p>
+    </div>
+    <button class="btn-add" (click)="openAdd()">
+      <i class="bi bi-plus-lg me-2"></i>Nouveau service
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="search-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Rechercher un service…"
+        [(ngModel)]="search">
+      @if (search) {
+        <button class="search-clear" (click)="search = ''">
+          <i class="bi bi-x"></i>
+        </button>
+      }
+    </div>
+
+    <select class="filter-select" [(ngModel)]="filterDept">
+      <option value="">Tous les départements</option>
+      @for (dept of departments(); track dept.id) {
+        <option [value]="dept.id">{{ dept.name }}</option>
+      }
+    </select>
+
+    @if (search || filterDept) {
+      <button class="btn-reset" (click)="resetFilters()">
+        <i class="bi bi-x-circle me-1"></i>Effacer
+      </button>
+    }
+  </div>
+
+  <!-- Error -->
+  @if (error()) {
+    <div class="alert-error">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span>Chargement des services…</span>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading() && filteredServices().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-diagram-3"></i></div>
+      <h3>Aucun service trouvé</h3>
+      <p>Créez votre premier service pour commencer.</p>
+      <button class="btn-add" (click)="openAdd()">
+        <i class="bi bi-plus-lg me-2"></i>Nouveau service
+      </button>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && filteredServices().length > 0) {
+    <div class="results-info">
+      {{ filteredServices().length }} service(s) trouvé(s)
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nom du service</th>
+            <th>Département</th>
+            <th>Budget</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sv of filteredServices(); track sv.id; let i = $index) {
+            <tr class="fade-in" [style.animation-delay]="(i * 0.05) + 's'">
+              <td><span class="id-badge">{{ sv.id }}</span></td>
+              <td>
+                <span class="name-cell">
+                  <i class="bi bi-diagram-3-fill me-2"></i>{{ sv.name }}
+                </span>
+              </td>
+              <td>
+                <span class="dept-badge">
+                  <i class="bi bi-building me-1"></i>
+                  {{ getDepartmentName(sv.departmentId) }}
+                </span>
+              </td>
+              <td>
+                <span class="budget-cell">
+                  {{ sv.budget | number }} FCFA
+                </span>
+              </td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn-action btn-delete"
+                          title="Supprimer"
+                          (click)="openDelete(sv)">
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>
+
+<!-- Modal Ajout -->
+@if (showAddModal()) {
+  <div class="modal-backdrop" (click)="closeAdd()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">
+            <i class="bi bi-plus-circle-fill me-2"></i>Nouveau service
+          </h2>
+          <p class="modal-subtitle">Remplissez les informations du service</p>
+        </div>
+        <button class="modal-close" (click)="closeAdd()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      @if (modalSuccess()) {
+        <div class="modal-success">
+          <i class="bi bi-check-circle-fill"></i>
+          <span>Service créé avec succès !</span>
+        </div>
+      }
+
+      @if (!modalSuccess()) {
+        <div class="modal-body">
+          <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+
+            <div class="form-group">
+              <label class="form-label">
+                Nom du service <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-input"
+                formControlName="name"
+                placeholder="ex : Développement"
+                [class.invalid]="hasError('name','required') || hasError('name','minlength')">
+              @if (hasError('name','required')) {
+                <span class="field-error">Le nom est requis</span>
+              }
+              @if (hasError('name','minlength')) {
+                <span class="field-error">Minimum 2 caractères</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Département <span class="req">*</span>
+              </label>
+              <select
+                class="form-input"
+                formControlName="departmentId"
+                [class.invalid]="hasError('departmentId','required')">
+                <option [ngValue]="null">Sélectionner un département…</option>
+                @for (dept of departments(); track dept.id) {
+                  <option [value]="dept.id">{{ dept.name }}</option>
+                }
+              </select>
+              @if (hasError('departmentId','required')) {
+                <span class="field-error">Le département est obligatoire</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Budget (FCFA) <span class="req">*</span>
+              </label>
+              <input
+                type="number"
+                class="form-input"
+                formControlName="budget"
+                placeholder="ex : 5000000"
+                [class.invalid]="hasError('budget','required') || hasError('budget','min')">
+              @if (hasError('budget','required')) {
+                <span class="field-error">Le budget est requis</span>
+              }
+              @if (hasError('budget','min')) {
+                <span class="field-error">Le budget doit être supérieur à 0</span>
+              }
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn-cancel" (click)="closeAdd()">
+                Annuler
+              </button>
+              <button type="submit" class="btn-submit" [disabled]="modalLoading()">
+                @if (modalLoading()) {
+                  <span class="spinner-sm"></span> Enregistrement…
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>Créer le service
+                }
+              </button>
+            </div>
+
+          </form>
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+<!-- Modal Suppression -->
+@if (showDeleteModal()) {
+  <div class="modal-backdrop" (click)="closeDelete()">
+    <div class="modal-confirm" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">
+        <i class="bi bi-trash-fill"></i>
+      </div>
+      <h3 class="confirm-title">Supprimer ce service ?</h3>
+      <p class="confirm-text">
+        Le service <strong>{{ selectedService()?.name }}</strong>
+        sera définitivement supprimé. Cette action est irréversible.
+      </p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="closeDelete()">Annuler</button>
+        <button class="btn-confirm-delete"
+                (click)="confirmDelete()"
+                [disabled]="deleteLoading()">
+          @if (deleteLoading()) {
+            <span class="spinner-sm"></span>
+          } @else {
+            <i class="bi bi-trash-fill me-2"></i>
+          }
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+}
