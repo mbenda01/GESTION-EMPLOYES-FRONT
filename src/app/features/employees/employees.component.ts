@@ -1,4 +1,3 @@
-/*src/app/features/employees/employees.component.ts*/
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -29,11 +28,9 @@ export class EmployeesComponent implements OnInit, OnDestroy {
   loading          = signal<boolean>(false);
   error            = signal<string | null>(null);
 
-  // Pagination
   readonly PAGE_SIZE = 5;
   currentPage      = signal<number>(1);
 
-  // Modals
   showAddModal     = signal<boolean>(false);
   modalLoading     = signal<boolean>(false);
   modalSuccess     = signal<boolean>(false);
@@ -41,7 +38,7 @@ export class EmployeesComponent implements OnInit, OnDestroy {
   deleteLoading    = signal<boolean>(false);
   selectedEmployee = signal<EmployeeWithDetails | null>(null);
 
-  // Filtres
+
   private readonly _search         = signal<string>('');
   private readonly _filterService  = signal<string>('');
   private readonly _salaryMin      = signal<string>('');
@@ -201,12 +198,10 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Navigation détail ────────────────────────────
   goToDetail(id: number): void {
     this.router.navigate(['/employees', id]);
   }
 
-  // ── Add ──────────────────────────────────────────
   openAdd(): void {
     this.addForm.reset();
     this.modalSuccess.set(false);
@@ -252,7 +247,6 @@ export class EmployeesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Delete ───────────────────────────────────────
   openDelete(emp: EmployeeWithDetails, event: Event): void {
     event.stopPropagation();
     this.selectedEmployee.set(emp);

@@ -1,4 +1,3 @@
-/*src/app/features/departments/departements.component.ts*/
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -22,17 +21,14 @@ export class DepartmentsComponent implements OnInit, OnDestroy {
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
 
-  // Modal Add
   showAddModal = signal<boolean>(false);
   modalLoading = signal<boolean>(false);
   modalSuccess = signal<boolean>(false);
 
-  // Modal Delete
   showDeleteModal = signal<boolean>(false);
   deleteLoading = signal<boolean>(false);
   selectedDepartment = signal<Department | null>(null);
 
-  // Search
   private readonly _search = signal<string>('');
   get search(): string { return this._search(); }
   set search(v: string) { this._search.set(v); }
@@ -87,7 +83,6 @@ export class DepartmentsComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Add ──────────────────────────────────────────
   openAdd(): void {
     this.addForm.reset();
     this.modalSuccess.set(false);
@@ -124,7 +119,6 @@ export class DepartmentsComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Delete ───────────────────────────────────────
   openDelete(dept: Department): void {
     this.selectedDepartment.set(dept);
     this.showDeleteModal.set(true);

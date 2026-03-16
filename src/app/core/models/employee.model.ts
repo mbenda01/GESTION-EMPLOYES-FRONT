@@ -1,4 +1,3 @@
-//src/app/core/models/employee.model.ts
 export type Gender = 'M' | 'F';
 
 export interface Employee {

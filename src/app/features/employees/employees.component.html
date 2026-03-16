@@ -1,8 +1,5 @@
-<!--src/app/features/employees/employees.component.html-->
-
 <div class="page-container fade-in">
 
-  <!-- Header -->
   <div class="page-header">
     <div>
       <h1 class="page-title">
@@ -17,7 +14,6 @@
     </button>
   </div>
 
-  <!-- Filtres -->
   <div class="filters-bar">
     <div class="search-wrapper">
       <i class="bi bi-search search-icon"></i>
@@ -64,14 +60,12 @@
     }
   </div>
 
-  <!-- Error -->
   @if (error()) {
     <div class="alert-error">
       <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
     </div>
   }
 
-  <!-- Loading -->
   @if (loading()) {
     <div class="loading-state">
       <div class="spinner"></div>
@@ -79,7 +73,6 @@
     </div>
   }
 
-  <!-- Empty -->
   @if (!loading() && filteredEmployees().length === 0) {
     <div class="empty-state">
       <div class="empty-icon"><i class="bi bi-person-x"></i></div>
@@ -91,7 +84,6 @@
     </div>
   }
 
-  <!-- Table -->
   @if (!loading() && filteredEmployees().length > 0) {
     <div class="table-wrapper">
       <table class="data-table">
@@ -171,7 +163,6 @@
       </table>
     </div>
 
-    <!-- Pagination -->
     @if (totalPages() > 1) {
       <div class="pagination-wrapper">
         <span class="pagination-info">
@@ -203,7 +194,6 @@
 
 </div>
 
-<!-- ── Modal Ajout ─────────────────────────────────── -->
 @if (showAddModal()) {
   <div class="modal-backdrop" (click)="closeAdd()">
     <div class="modal-panel" (click)="$event.stopPropagation()">
@@ -393,7 +383,6 @@
   </div>
 }
 
-<!-- ── Modal Suppression ───────────────────────────── -->
 @if (showDeleteModal()) {
   <div class="modal-backdrop" (click)="closeDelete()">
     <div class="modal-confirm" (click)="$event.stopPropagation()">

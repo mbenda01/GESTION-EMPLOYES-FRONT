@@ -1,4 +1,3 @@
-/*src/app/features/employees/employee-detail/employee-detail.component.ts*/
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';

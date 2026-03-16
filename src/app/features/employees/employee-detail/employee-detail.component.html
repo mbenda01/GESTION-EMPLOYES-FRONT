@@ -1,8 +1,5 @@
-<!--src/app/features/employees/employee-detail/employee-detail.component.html-->
-
 <div class="detail-container fade-in">
 
-  <!-- Breadcrumb -->
   <div class="breadcrumb-bar">
     <button class="btn-back" (click)="goBack()">
       <i class="bi bi-arrow-left me-2"></i>Retour à la liste
@@ -16,7 +13,6 @@
     }
   </div>
 
-  <!-- Loading -->
   @if (loading()) {
     <div class="loading-state">
       <div class="spinner"></div>
@@ -24,19 +20,16 @@
     </div>
   }
 
-  <!-- Error -->
   @if (error() && !loading()) {
     <div class="alert-error">
       <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error() }}
     </div>
   }
 
-  <!-- Contenu -->
   @if (!loading() && employee()) {
 
     <div class="detail-layout">
 
-      <!-- Colonne gauche : carte profil -->
       <div class="profile-card">
         <div class="profile-avatar">
           {{ getInitials(employee()!.firstName, employee()!.lastName) }}
@@ -65,11 +58,7 @@
           </span>
         </div>
       </div>
-
-      <!-- Colonne droite : infos détaillées -->
       <div class="detail-right">
-
-        <!-- Infos personnelles -->
         <div class="detail-section">
           <h3 class="section-title">
             <i class="bi bi-person-fill me-2"></i>Informations personnelles
@@ -110,7 +99,6 @@
           </div>
         </div>
 
-        <!-- Infos professionnelles -->
         <div class="detail-section">
           <h3 class="section-title">
             <i class="bi bi-briefcase-fill me-2"></i>Informations professionnelles
@@ -147,7 +135,6 @@
           </div>
         </div>
 
-        <!-- Service -->
         <div class="detail-section">
           <h3 class="section-title">
             <i class="bi bi-diagram-3-fill me-2"></i>Service
@@ -169,7 +156,6 @@
           }
         </div>
 
-        <!-- Manager -->
         <div class="detail-section">
           <h3 class="section-title">
             <i class="bi bi-person-badge-fill me-2"></i>Manager

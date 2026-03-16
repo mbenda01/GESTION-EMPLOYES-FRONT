@@ -1,4 +1,3 @@
-//src/app/core/models/department.model.ts
 export interface Department {
   id: number;
   name: string;

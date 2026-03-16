@@ -1,4 +1,3 @@
-/*src/app/features/services/services.component.ts*/
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -26,17 +25,14 @@ export class ServicesComponent implements OnInit, OnDestroy {
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
 
-  // Modal Add
   showAddModal = signal<boolean>(false);
   modalLoading = signal<boolean>(false);
   modalSuccess = signal<boolean>(false);
 
-  // Modal Delete
   showDeleteModal = signal<boolean>(false);
   deleteLoading = signal<boolean>(false);
   selectedService = signal<Service | null>(null);
 
-  // Search & Filter
   private readonly _search = signal<string>('');
   private readonly _filterDept = signal<string>('');
 
@@ -124,7 +120,6 @@ export class ServicesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Add ──────────────────────────────────────────
   openAdd(): void {
     this.addForm.reset();
     this.modalSuccess.set(false);
@@ -166,7 +161,6 @@ export class ServicesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ── Delete ───────────────────────────────────────
   openDelete(sv: Service): void {
     this.selectedService.set(sv);
     this.showDeleteModal.set(true);

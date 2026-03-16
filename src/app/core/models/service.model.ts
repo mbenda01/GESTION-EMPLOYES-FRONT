@@ -1,4 +1,3 @@
-//src/app/core/models/service.model.ts
 export interface Service {
   id: number;
   name: string;
